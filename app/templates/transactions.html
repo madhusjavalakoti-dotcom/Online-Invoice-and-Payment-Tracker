@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{% if expenses_only %}Expenses{% else %}Transactions{% endif %} · Paytrack{% endblock %}
+{% block page_heading %}{% if expenses_only %}Expenses{% else %}Transactions{% endif %}{% endblock %}
+{% block content %}
+<div class="page-intro">
+    <div><h1>{% if expenses_only %}Expense management{% else %}All transactions{% endif %}</h1><p>Search, review, and manage your financial activity.</p></div>
+    <a class="button-primary" href="{{ url_for('main.new_transaction', kind='expense' if expenses_only else 'payment') }}"><i class="bi bi-plus-lg"></i> {% if expenses_only %}Add expense{% else %}Add transaction{% endif %}</a>
+</div>
+<section class="panel filter-panel">
+    <form method="get" class="filter-form">
+        {% if not expenses_only %}<div class="filter-control"><label for="filterKind">Type</label><select class="form-select" name="kind" id="filterKind"><option value="">All types</option><option value="payment" {% if selected_kind == 'payment' %}selected{% endif %}>Payments</option><option value="expense" {% if selected_kind == 'expense' %}selected{% endif %}>Expenses</option><option value="income" {% if selected_kind == 'income' %}selected{% endif %}>Income</option></select></div>{% endif %}
+        <div class="filter-control"><label for="filterStatus">Status</label><select class="form-select" name="status" id="filterStatus"><option value="">All statuses</option><option value="paid" {% if selected_status == 'paid' %}selected{% endif %}>Paid</option><option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>Pending</option><option value="failed" {% if selected_status == 'failed' %}selected{% endif %}>Failed</option></select></div>
+        <div class="filter-control filter-search"><label for="filterSearch">Search</label><input class="form-control" type="search" name="q" id="filterSearch" value="{{ search }}" placeholder="Description"></div>
+        <div class="filter-control"><label for="dateFrom">From</label><input class="form-control" type="date" name="from" id="dateFrom" value="{{ date_from }}"></div>
+        <div class="filter-control"><label for="dateTo">To</label><input class="form-control" type="date" name="to" id="dateTo" value="{{ date_to }}"></div>
+        <div class="filter-buttons"><button class="button-primary" type="submit"><i class="bi bi-funnel"></i> Filter</button><a class="button-secondary" href="{{ url_for('main.expenses') if expenses_only else url_for('main.transactions') }}">Clear</a></div>
+    </form>
+</section>
+<section class="panel transactions-panel">
+    <div class="panel-heading"><div><h2>{{ transactions|length }} result{% if transactions|length != 1 %}s{% endif %}</h2><p>Most recent activity first</p></div></div>
+    {% if transactions %}
+    <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+            <thead><tr><th>Transaction</th><th>Type</th><th>Category</th><th>Date</th><th>Status</th><th class="text-end">Amount</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>{% for item in transactions %}
+            <tr>
+                <td><span class="transaction-name">{{ item.description }}</span>{% if item.payment and item.payment.reference %}<small class="table-subtext d-block">Ref: {{ item.payment.reference }}</small>{% endif %}</td>
+                <td><span class="kind-pill kind-{{ item.kind }}">{{ item.kind|title }}</span></td>
+                <td>{{ item.category.name }}</td>
+                <td>{{ item.occurred_at.strftime("%b %d, %Y") }}{% if item.due_date %}<small class="table-subtext d-block">Due {{ item.due_date.strftime("%b %d") }}</small>{% endif %}</td>
+                <td><span class="status-badge status-{{ item.display_status }}">{{ item.display_status|title }}</span></td>
+                <td class="text-end amount-cell {% if item.kind == 'income' %}positive{% endif %}">{% if item.kind == 'income' %}+{% else %}−{% endif %}${{ "{:,.2f}".format(item.amount) }}</td>
+                <td class="text-end action-cell"><a class="icon-button" href="{{ url_for('main.edit_transaction', transaction_id=item.id) }}" title="Edit transaction" aria-label="Edit {{ item.description }}"><i class="bi bi-pencil"></i></a><form method="post" action="{{ url_for('main.delete_transaction', transaction_id=item.id) }}" class="d-inline" onsubmit="return confirm('Delete this transaction? This cannot be undone.');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-button danger-action" type="submit" title="Delete transaction" aria-label="Delete {{ item.description }}"><i class="bi bi-trash3"></i></button></form></td>
+            </tr>
+            {% endfor %}</tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><span class="empty-icon"><i class="bi bi-search"></i></span><h3>No matching transactions</h3><p>Try changing your filters or add a new transaction.</p><a class="button-primary" href="{{ url_for('main.new_transaction', kind='expense' if expenses_only else 'payment') }}">Add transaction</a></div>
+    {% endif %}
+</section>
+{% endblock %}

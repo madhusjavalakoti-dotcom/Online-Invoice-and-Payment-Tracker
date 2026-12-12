@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}My profile · Paytrack{% endblock %}
+{% block page_heading %}My profile{% endblock %}
+{% block content %}
+<div class="page-intro"><div><h1>My profile</h1><p>Manage your personal information.</p></div></div>
+<section class="panel profile-panel">
+    <div class="profile-heading"><span class="profile-avatar">{{ current_user.name[:1]|upper }}</span><div><h2>{{ current_user.name }}</h2><p>Member since {{ current_user.created_at.strftime("%B %Y") }}</p></div></div>
+    <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label" for="{{ form.name.id }}">{{ form.name.label.text }}</label>{{ form.name(class="form-control form-control-lg") }}{% for error in form.name.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+            <div class="col-md-6"><label class="form-label" for="{{ form.email.id }}">{{ form.email.label.text }}</label>{{ form.email(class="form-control form-control-lg") }}{% for error in form.email.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+        </div>
+        <div class="form-actions">{{ form.submit(class="button-primary") }}</div>
+    </form>
+</section>
+{% endblock %}

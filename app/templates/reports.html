@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Reports · Paytrack{% endblock %}
+{% block page_heading %}Reports & analytics{% endblock %}
+{% block content %}
+<div class="page-intro">
+    <div><h1>Reports & analytics</h1><p>Understand your income and spending over time.</p></div>
+    <div class="export-actions"><a class="button-secondary" href="{{ url_for('reports.export_csv', period=report.period) }}"><i class="bi bi-filetype-csv"></i> Export CSV</a><a class="button-primary" href="{{ url_for('reports.export_pdf', period=report.period) }}"><i class="bi bi-filetype-pdf"></i> Export PDF</a></div>
+</div>
+<section class="panel period-panel">
+    <div class="period-copy"><strong>Reporting period</strong><span>{{ report.start.strftime("%b %d, %Y") }} – {{ report.end.strftime("%b %d, %Y") }}</span></div>
+    <div class="period-tabs">
+        <a class="{% if report.period == 'daily' %}selected{% endif %}" href="{{ url_for('reports.reports', period='daily') }}">Daily</a>
+        <a class="{% if report.period == 'weekly' %}selected{% endif %}" href="{{ url_for('reports.reports', period='weekly') }}">Weekly</a>
+        <a class="{% if report.period == 'monthly' %}selected{% endif %}" href="{{ url_for('reports.reports', period='monthly') }}">Monthly</a>
+    </div>
+</section>
+<section class="metric-grid report-metrics">
+    <article class="metric-card"><div class="metric-top"><span>Income</span><span class="metric-icon icon-green"><i class="bi bi-arrow-down-left"></i></span></div><div class="metric-value">${{ "{:,.2f}".format(report.income) }}</div><div class="metric-note">Income received this period</div></article>
+    <article class="metric-card"><div class="metric-top"><span>Expenses</span><span class="metric-icon icon-red"><i class="bi bi-arrow-up-right"></i></span></div><div class="metric-value">${{ "{:,.2f}".format(report.expenses) }}</div><div class="metric-note">Expenses recorded this period</div></article>
+    <article class="metric-card"><div class="metric-top"><span>Paid payments</span><span class="metric-icon icon-blue"><i class="bi bi-credit-card"></i></span></div><div class="metric-value">${{ "{:,.2f}".format(report.payments) }}</div><div class="metric-note">Payments settled this period</div></article>
+</section>
+<section class="content-grid report-grid">
+    <article class="panel chart-panel"><div class="panel-heading"><div><h2>Income vs. outflow</h2><p>Totals for the selected period</p></div></div><div class="chart-wrap report-chart"><canvas id="incomeExpenseChart"></canvas></div></article>
+    <article class="panel chart-panel"><div class="panel-heading"><div><h2>Spending by category</h2><p>Paid expenses and payments</p></div></div><div class="chart-wrap report-chart"><canvas id="categoryChart"></canvas></div></article>
+</section>
+<section class="panel transactions-panel">
+    <div class="panel-heading"><div><h2>Period transactions</h2><p>{{ report.transactions|length }} transaction{% if report.transactions|length != 1 %}s{% endif %} in this report</p></div></div>
+    {% if report.transactions %}
+    <div class="table-responsive"><table class="table app-table align-middle mb-0">
+        <thead><tr><th>Description</th><th>Type</th><th>Category</th><th>Date</th><th>Status</th><th class="text-end">Amount</th></tr></thead>
+        <tbody>{% for item in report.transactions %}<tr>
+            <td class="transaction-name">{{ item.description }}</td><td><span class="kind-pill kind-{{ item.kind }}">{{ item.kind|title }}</span></td><td>{{ item.category.name }}</td><td>{{ item.occurred_at.strftime("%b %d, %Y") }}</td><td><span class="status-badge status-{{ item.display_status }}">{{ item.display_status|title }}</span></td><td class="text-end amount-cell {% if item.kind == 'income' %}positive{% endif %}">{% if item.kind == 'income' %}+{% else %}−{% endif %}${{ "{:,.2f}".format(item.amount) }}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}
+    <div class="empty-state"><span class="empty-icon"><i class="bi bi-bar-chart"></i></span><h3>No activity in this period</h3><p>Try another time range or add a transaction.</p></div>
+    {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+const periodChart = document.getElementById("incomeExpenseChart");
+if (periodChart) new Chart(periodChart, {
+    type: "bar",
+    data: { labels: ["Income", "Expenses", "Paid payments"], datasets: [{ data: [{{ report.income|float }}, {{ report.expenses|float }}, {{ report.payments|float }}], backgroundColor: ["#39b98a", "#f06f77", "#4b8ff5"], borderRadius: 7, maxBarThickness: 54 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, border: { display: false } }, y: { beginAtZero: true, grid: { color: "#edf1f6" }, border: { display: false }, ticks: { callback: value => "$" + value } } } }
+});
+const categoryChart = document.getElementById("categoryChart");
+if (categoryChart) new Chart(categoryChart, {
+    type: "doughnut",
+    data: { labels: {{ report.category_labels|tojson }}, datasets: [{ data: {{ report.category_values|tojson }}, backgroundColor: ["#4b8ff5", "#39b98a", "#f4b740", "#8877ed", "#f06f77", "#52bfd3", "#9aa9bd"], borderWidth: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: "66%", plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8, padding: 14 } } } }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Paytrack{% endblock %}
+{% block auth_content %}
+<section class="auth-card">
+    <div class="auth-eyebrow">WELCOME BACK</div>
+    <h1>Sign in to Paytrack</h1>
+    <p class="muted-copy">Keep your finances organized and your payments on track.</p>
+    <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+            {{ form.email.label(class="form-label") }}
+            {{ form.email(class="form-control form-control-lg", placeholder="you@example.com", autocomplete="email") }}
+            {% for error in form.email.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="mb-4">
+            {{ form.password.label(class="form-label") }}
+            {{ form.password(class="form-control form-control-lg", placeholder="Your password", autocomplete="current-password") }}
+            {% for error in form.password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        </div>
+        {{ form.submit(class="button-primary w-100") }}
+    </form>
+    <p class="auth-switch">New to Paytrack? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+</section>
+{% endblock %}

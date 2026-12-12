@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} · Paytrack{% endblock %}
+{% block page_heading %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="page-intro">
+    <div><h1>{{ page_title }}</h1><p>Enter the details below to keep your records accurate.</p></div>
+    <a class="button-secondary" href="{{ url_for('main.transactions') }}"><i class="bi bi-arrow-left"></i> Back to transactions</a>
+</div>
+<section class="panel form-panel">
+    <form method="post" novalidate id="transactionForm" data-categories-url="{{ url_for('main.category_options') }}">
+        {{ form.hidden_tag() }}
+        <div class="form-section-title"><span>01</span><div><h2>Transaction details</h2><p>What would you like to record?</p></div></div>
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label" for="{{ form.kind.id }}">{{ form.kind.label.text }}</label>{{ form.kind(class="form-select form-select-lg", id="transactionKind") }}{% for error in form.kind.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+            <div class="col-md-6"><label class="form-label" for="{{ form.category_id.id }}">{{ form.category_id.label.text }}</label>{{ form.category_id(class="form-select form-select-lg", id="transactionCategory") }}{% for error in form.category_id.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+            <div class="col-md-6"><label class="form-label" for="{{ form.description.id }}">{{ form.description.label.text }}</label>{{ form.description(class="form-control form-control-lg", placeholder="e.g. Monthly electricity bill") }}{% for error in form.description.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+            <div class="col-md-6"><label class="form-label" for="{{ form.amount.id }}">{{ form.amount.label.text }}</label><div class="input-group input-group-lg"><span class="input-group-text">$</span>{{ form.amount(class="form-control", placeholder="0.00", min="0.01", step="0.01") }}</div>{% for error in form.amount.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+            <div class="col-md-6"><label class="form-label" for="{{ form.occurred_at.id }}">{{ form.occurred_at.label.text }}</label>{{ form.occurred_at(class="form-control form-control-lg") }}{% for error in form.occurred_at.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+            <div class="col-md-6 payment-only"><label class="form-label" for="{{ form.status.id }}">{{ form.status.label.text }}</label>{{ form.status(class="form-select form-select-lg") }}{% for error in form.status.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+            <div class="col-md-6 payment-only"><label class="form-label" for="{{ form.due_date.id }}">{{ form.due_date.label.text }}</label>{{ form.due_date(class="form-control form-control-lg") }}{% for error in form.due_date.errors %}<div class="field-error">{{ error }}</div>{% endfor %}<div class="form-text">Set a due date to flag overdue payments automatically.</div></div>
+            <div class="col-md-6 reference-field"><label class="form-label" for="{{ form.reference.id }}">{{ form.reference.label.text }}</label>{{ form.reference(class="form-control form-control-lg", placeholder="Optional confirmation or reference") }}{% for error in form.reference.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+        </div>
+        <div class="form-actions"><a class="button-secondary" href="{{ url_for('main.transactions') }}">Cancel</a>{{ form.submit(class="button-primary") }}</div>
+    </form>
+</section>
+{% endblock %}
